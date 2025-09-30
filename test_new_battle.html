@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试新对战界面</title>
+</head>
+<body>
+    <h1>测试新对战界面</h1>
+    <p>点击下面的按钮跳转到新的对战界面：</p>
+    <a href="/character/battle/new" style="padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">进入新对战界面</a>
+    
+    <script>
+    // 确保页面可以正常滚动
+    document.body.style.overflow = 'auto';
+    
+    // 移除可能存在的模态框遮罩
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    
+    document.body.classList.remove('modal-open');
+    </script>
+</body>
+</html>

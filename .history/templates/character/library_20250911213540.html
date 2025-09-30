@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}角色库 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="character-library-container">
+    <!-- 页面标题和统计 -->
+    <div class="library-header magic-card mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-users text-info me-2"></i>
+                    角色库
+                </h1>
+                <p class="page-subtitle">管理你的角色，与他们对话或让他们对战</p>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-summary">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ stats.total }}</span>
+                        <span class="stat-label">总角色</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ stats.awakened }}</span>
+                        <span class="stat-label">已觉醒</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索和筛选 -->
+    <div class="library-filters magic-card mb-4">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="search-box">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="character-search" 
+                               placeholder="搜索角色名称、背景或性格..." 
+                               value="{{ search_query or '' }}">
+                        <button class="btn btn-info" id="search-button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="filter-options">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="awakened-filter" 
+                               {% if awakened_only %}checked{% endif %}>
+                        <label class="form-check-label" for="awakened-filter">
+                            只显示已觉醒角色
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 角色列表 -->
+    {% if not characters %}
+        <div class="empty-state magic-card text-center">
+            <i class="fas fa-users-slash fa-4x text-muted mb-3"></i>
+            <h3 class="text-muted">暂无角色</h3>
+            <p class="text-muted mb-4">
+                {% if awakened_only %}
+                    你还没有觉醒的角色，<a href="?" class="text-info">查看所有角色</a>
+                {% else %}
+                    你还没有创建任何角色
+                {% endif %}
+            </p>
+            <a href="{{ url_for('character.create') }}" class="btn btn-warning btn-lg">
+                <i class="fas fa-plus me-2"></i>创建第一个角色
+            </a>
+        </div>
+    {% else %}
+        <div class="characters-grid">
+            {% for character in characters %}
+            <div class="character-card magic-card-sm">
+                <div class="character-image">
+                    {% if character.portrait_path %}
+                        <img src="{{ character.portrait_path | image_url }}" alt="{{ character.name }}">
+                    {% elif character.image_path %}
+                        <img src="{{ character.image_path | image_url }}" alt="{{ character.name }}">
+                    {% else %}
+                        <div class="placeholder-image">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- 觉醒状态标识 -->
+                    {% if character.is_awakened %}
+                        <div class="awakened-badge">
+                            <i class="fas fa-star"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="character-info">
+                    <h4 class="character-name">{{ character.name }}</h4>
+                    <p class="character-background">{{ character.background_story[:80] }}...</p>
+                    
+                    <div class="character-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ character.created_at.strftime('%Y-%m-%d') if character.created_at else '未知' }}
+                        </span>
+                        <span class="meta-item">
+                            {% if character.is_awakened %}
+                                <i class="fas fa-star text-warning me-1"></i>已觉醒
+                            {% else %}
+                                <i class="fas fa-moon text-muted me-1"></i>未觉醒
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="character-actions">
+                    <a href="{{ url_for('character.detail', character_id=character.id) }}" 
+                       class="btn btn-info btn-sm">
+                        <i class="fas fa-eye me-1"></i>详情
+                    </a>
+                    
+                    {% if character.is_awakened %}
+                        <a href="{{ url_for('character.chat', character_id=character.id) }}" 
+                           class="btn btn-success btn-sm">
+                            <i class="fas fa-comments me-1"></i>对话
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('adventure.world_select', character_id=character.id) }}" 
+                           class="btn btn-warning btn-sm">
+                            <i class="fas fa-magic me-1"></i>冒险
+                        </a>
+                    {% endif %}
+                    
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" 
+                                data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% if character.is_awakened %}
+                                <li>
+                                    <a class="dropdown-item select-for-battle" 
+                                       data-character-id="{{ character.id }}" 
+                                       data-character-name="{{ character.name }}">
+                                        <i class="fas fa-sword me-2"></i>选择对战
+                                    </a>
+                                </li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger delete-character" 
+                                   href="{{ url_for('character.delete', character_id=character.id) }}"
+                                   data-character-name="{{ character.name }}">
+                                    <i class="fas fa-trash me-2"></i>删除
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- 对战控制面板 -->
+        <div class="battle-panel magic-card mt-4" id="battle-panel" style="display: none;">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-sword me-2"></i>角色对战
+            </h4>
+            <div class="battle-controls text-center">
+                <button class="btn btn-success" id="start-battle" disabled>
+                    请选择两个角色
+                </button>
+                <button class="btn btn-secondary ms-3" id="reset-battle-selection">
+                    重置选择
+                </button>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- 对战结果模态框 -->
+<div class="modal fade" id="battleResultModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content magic-card">
+            <div class="modal-header">
+                <h5 class="modal-title">对战结果</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="battle-result-content">
+                <!-- 对战结果内容将在这里动态加载 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/character.js') }}"></script>
+<script>
+$(document).ready(function() {
+    initializeCharacterLibrary();
+    
+    // 对战功能
+    let selectedCharacters = [];
+    
+    // 角色选择对战
+    $('.select-for-battle').click(function() {
+        const characterId = $(this).data('character-id');
+        const characterName = $(this).data('character-name');
+        
+        if (selectedCharacters.length < 2) {
+            selectedCharacters.push({id: characterId, name: characterName});
+            $(this).addClass('selected').html('<i class="fas fa-check me-2"></i>已选择');
+            
+            updateBattlePanel();
+        }
+    });
+    
+    // 重置选择
+    $('#reset-battle-selection').click(function() {
+        selectedCharacters = [];
+        $('.select-for-battle').removeClass('selected').html('<i class="fas fa-sword me-2"></i>选择对战');
+        updateBattlePanel();
+    });
+    
+    // 开始对战
+    $('#start-battle').click(function() {
+        if (selectedCharacters.length === 2) {
+            startBattle(selectedCharacters[0].id, selectedCharacters[1].id);
+        }
+    });
+    
+    function updateBattlePanel() {
+        const battlePanel = $('#battle-panel');
+        const startButton = $('#start-battle');
+        
+        if (selectedCharacters.length > 0) {
+            battlePanel.show();
+        }
+        
+        if (selectedCharacters.length === 2) {
+            startButton.prop('disabled', false);
+            startButton.html(`<i class="fas fa-sword me-2"></i>${selectedCharacters[0].name} VS ${selectedCharacters[1].name}`);
+        } else if (selectedCharacters.length === 1) {
+            startButton.prop('disabled', true);
+            startButton.html(`已选择 ${selectedCharacters[0].name}，请再选择一个角色`);
+        } else {
+            battlePanel.hide();
+            startButton.prop('disabled', true);
+            startButton.html('请选择两个角色');
+        }
+    }
+    
+    function showLoading(message) {
+        if (window.GameUtils) {
+            window.GameUtils.showLoading(message);
+        }
+    }
+    
+    function hideLoading() {
+        if (window.GameUtils) {
+            window.GameUtils.hideLoading();
+        }
+    }
+    
+    function showError(message) {
+        if (window.GameUtils) {
+            window.GameUtils.showError(message);
+        } else {
+            alert(message);
+        }
+    }
+    
+    function startBattle(characterAId, characterBId) {
+        showLoading('正在生成对战故事...');
+        
+        // 创建表单并提交
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("character.battle") }}';
+        
+        const inputA = document.createElement('input');
+        inputA.type = 'hidden';
+        inputA.name = 'character_a_id';
+        inputA.value = characterAId;
+        form.appendChild(inputA);
+        
+        const inputB = document.createElement('input');
+        inputB.type = 'hidden';
+        inputB.name = 'character_b_id';
+        inputB.value = characterBId;
+        form.appendChild(inputB);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+    
+    function showBattleResult(battle) {
+        const content = `
+            <div class="battle-story">
+                <h4 class="battle-title">${battle.title}</h4>
+                <div class="story-content">
+                    ${battle.story.replace(/\n/g, '<br>')}
+                </div>
+                <div class="battle-summary mt-4">
+                    <h5>战斗结果</h5>
+                    <p><strong>获胜者：</strong>${battle.winner}</p>
+                    <p><strong>获胜原因：</strong>${battle.reason}</p>
+                </div>
+                ${battle.highlights ? `
+                    <div class="battle-highlights mt-4">
+                        <h5>精彩片段</h5>
+                        <ul>
+                            ${battle.highlights.map(h => `<li>${h}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+        
+        $('#battle-result-content').html(content);
+        $('#battleResultModal').modal('show');
+        
+        // 重置选择
+        selectedCharacters = [];
+        $('.select-for-battle').removeClass('selected').html('<i class="fas fa-sword me-2"></i>选择对战');
+        updateBattlePanel();
+    }
+});
+</script>
+{% endblock %}

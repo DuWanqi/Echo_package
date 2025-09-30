@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}世界选择 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="world-select-container">
+    <div class="magic-card">
+        <div class="text-center mb-4">
+            <h1 class="page-title">
+                <i class="fas fa-globe text-info me-2"></i>
+                选择冒险世界
+            </h1>
+            <p class="page-subtitle">选择你的角色和冒险世界，开始你的魔法之旅</p>
+        </div>
+
+        <!-- 角色选择 -->
+        <div class="character-selection mb-5">
+            <h3 class="section-title">
+                <i class="fas fa-user me-2"></i>选择角色
+            </h3>
+            
+            {% if not characters %}
+                <div class="no-characters">
+                    <div class="text-center py-4">
+                        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                        <p class="text-muted mb-3">你还没有可用的角色</p>
+                        <a href="{{ url_for('character.create') }}" class="btn btn-warning">
+                            <i class="fas fa-plus me-2"></i>创建第一个角色
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <form id="adventure-form" method="POST" action="{{ url_for('adventure.start') }}">
+                    <div class="characters-grid">
+                        {% for character in characters %}
+                        <div class="character-card" data-character-id="{{ character.id }}">
+                            <input type="radio" name="character_id" value="{{ character.id }}" 
+                                   id="char-{{ character.id }}" 
+                                   {% if selected_character and selected_character.id == character.id %}checked{% endif %}>
+                            <label for="char-{{ character.id }}" class="character-label">
+                                <div class="character-image">
+                                    {% if character.portrait_path %}
+                                        <img src="{{ character.portrait_path | image_url }}" alt="{{ character.name }}">
+                                    {% elif character.image_path %}
+                                        <img src="{{ character.image_path | image_url }}" alt="{{ character.name }}">
+                                    {% else %}
+                                        <div class="placeholder-image">
+                                            <i class="fas fa-user fa-3x"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="character-info">
+                                    <h4 class="character-name">{{ character.name }}</h4>
+                                    <p class="character-description">{{ character.background_story[:100] }}...</p>
+                                </div>
+                                <div class="character-overlay">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+            {% endif %}
+        </div>
+
+        <!-- 世界选择 -->
+        {% if characters %}
+        <div class="world-selection">
+            <h3 class="section-title">
+                <i class="fas fa-magic me-2"></i>选择冒险世界
+            </h3>
+            
+            <div class="worlds-grid">
+                {% for world in worlds %}
+                <div class="world-card-large">
+                    <input type="radio" name="world_name" value="{{ world.id }}" 
+                           id="world-{{ world.id }}" checked>
+                    <label for="world-{{ world.id }}" class="world-label">
+                        <div class="world-header">
+                            <div class="world-image">
+                                <img src="{{ url_for('static', filename='images/backgrounds/hogwarts.svg') }}" 
+                                     alt="{{ world.name }}">
+                                <div class="world-overlay">
+                                    <i class="fas fa-magic fa-3x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="world-content">
+                            <h4 class="world-name">{{ world.name }}</h4>
+                            <p class="world-description">{{ world.description }}</p>
+                            
+                            <div class="world-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-layer-group me-2"></i>
+                                    <span>{{ world.stages }}个关卡</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    <span>难度：{{ world.difficulty }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="world-features">
+                                {% for feature in world.features %}
+                                <span class="feature-tag">
+                                    <i class="fas fa-star me-1"></i>{{ feature }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="world-select-overlay">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="action-section text-center mt-4">
+                <button type="submit" class="btn btn-success btn-lg" id="start-adventure" disabled>
+                    <i class="fas fa-rocket me-2"></i>开始冒险
+                </button>
+            </div>
+                </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 兼容性函数
+function showLoading(message) {
+    if (window.GameUtils) {
+        window.GameUtils.showLoading(message);
+    }
+}
+
+$(document).ready(function() {
+    // 角色选择逻辑
+    $('input[name="character_id"]').change(function() {
+        updateStartButton();
+    });
+    
+    function updateStartButton() {
+        const selectedCharacter = $('input[name="character_id"]:checked').length > 0;
+        $('#start-adventure').prop('disabled', !selectedCharacter);
+    }
+    
+    // 初始化按钮状态
+    updateStartButton();
+    
+    // 表单提交处理
+    $('#adventure-form').submit(function(e) {
+        const selectedCharacter = $('input[name="character_id"]:checked').val();
+        
+        if (!selectedCharacter) {
+            e.preventDefault();
+            alert('请选择一个角色');
+            return false;
+        }
+        
+        // 显示加载状态
+        showLoading('正在初始化冒险世界...');
+        
+        // 禁用提交按钮防止重复提交
+        $('#start-adventure').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>正在启动...');
+    });
+    
+    // 角色卡片点击效果
+    $('.character-card').click(function() {
+        const radio = $(this).find('input[type="radio"]');
+        radio.prop('checked', true).trigger('change');
+    });
+    
+    // 世界卡片点击效果
+    $('.world-card-large').click(function() {
+        const radio = $(this).find('input[type="radio"]');
+        radio.prop('checked', true);
+    });
+    
+    // 页面加载动画
+    $('.character-card, .world-card-large').each(function(index) {
+        $(this).delay(index * 100).animate({
+            opacity: 1,
+            transform: 'translateY(0)'
+        }, 400);
+    });
+});
+</script>
+{% endblock %}

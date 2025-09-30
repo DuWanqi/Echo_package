@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}冒险结果 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="magic-card text-center">
+        {% if is_successful %}
+            <!-- 觉醒成功 -->
+            <div class="success-result">
+                <div class="result-icon success">
+                    <i class="fas fa-star fa-4x text-warning"></i>
+                </div>
+                <h1 class="result-title success">
+                    🎉 角色觉醒成功！
+                </h1>
+                <p class="result-message">
+                    恭喜！「{{ character.name }}」在{{ world_name }}中成功觉醒了记忆！
+                </p>
+                <div class="consistency-score">
+                    <h4>一致性得分</h4>
+                    <div class="score-display">
+                        <span class="score-number">{{ "%.1f" | format(consistency_score * 100) }}%</span>
+                    </div>
+                </div>
+                
+                <!-- AI分析说明 -->
+                {% if feedback %}
+                <div class="analysis-feedback mt-4">
+                    <h5><i class="fas fa-brain me-2"></i>AI分析说明</h5>
+                    <div class="feedback-content">
+                        <p class="feedback-text">{{ feedback }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <!-- 觉醒失败 -->
+            <div class="failure-result">
+                <div class="result-icon failure">
+                    <i class="fas fa-moon fa-4x text-muted"></i>
+                </div>
+                <h1 class="result-title failure">
+                    😔 角色觉醒失败
+                </h1>
+                <p class="result-message">
+                    很遗憾，「{{ character.name }}」在{{ world_name }}中未能觉醒记忆。
+                </p>
+                <div class="consistency-score">
+                    <h4>一致性得分</h4>
+                    <div class="score-display">
+                        <span class="score-number">{{ "%.1f" | format(consistency_score * 100) }}%</span>
+                    </div>
+                    <p class="score-hint">得分需要达到75%以上才能觉醒</p>
+                </div>
+                
+                <!-- AI分析说明 -->
+                {% if feedback %}
+                <div class="analysis-feedback mt-4">
+                    <h5><i class="fas fa-brain me-2"></i>AI分析说明</h5>
+                    <div class="feedback-content">
+                        <p class="feedback-text">{{ feedback }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <!-- 冒险统计 -->
+        <div class="adventure-stats mt-4">
+            <h4>冒险统计</h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <i class="fas fa-layer-group text-info"></i>
+                        <span class="stat-number">15</span>
+                        <span class="stat-label">完成关卡</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <i class="fas fa-clipboard-list text-success"></i>
+                        <span class="stat-number">{{ decisions_count }}</span>
+                        <span class="stat-label">做出决策</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <i class="fas fa-clock text-warning"></i>
+                        <span class="stat-number">{{ ((adventure.end_time - adventure.start_time).total_seconds() / 60) | round(1) }}</span>
+                        <span class="stat-label">冒险时长(分钟)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="result-actions mt-5">
+            {% if is_successful %}
+                <a href="{{ url_for('character.chat', character_id=character.id) }}" 
+                   class="btn btn-success btn-lg me-3">
+                    <i class="fas fa-comments me-2"></i>与角色对话
+                </a>
+                <a href="{{ url_for('character.library') }}" 
+                   class="btn btn-info btn-lg me-3">
+                    <i class="fas fa-users me-2"></i>查看角色库
+                </a>
+            {% else %}
+                <a href="{{ url_for('adventure.restart', character_id=character.id) }}" 
+                   class="btn btn-warning btn-lg me-3">
+                    <i class="fas fa-redo me-2"></i>重新冒险
+                </a>
+                <a href="{{ url_for('character.detail', character_id=character.id) }}" 
+                   class="btn btn-secondary btn-lg me-3">
+                    <i class="fas fa-edit me-2"></i>修改角色设定
+                </a>
+            {% endif %}
+            
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-home me-2"></i>返回主页
+            </a>
+        </div>
+
+        <!-- 分享功能 -->
+        <div class="share-section mt-4">
+            <h5>分享你的成果</h5>
+            <div class="share-buttons">
+                <button class="btn btn-outline-primary" onclick="shareResult()">
+                    <i class="fas fa-share me-2"></i>分享结果
+                </button>
+                <button class="btn btn-outline-success" onclick="downloadReport()">
+                    <i class="fas fa-download me-2"></i>下载报告
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function shareResult() {
+    const resultText = `我在AI异世界冒险中{{ '成功觉醒了角色' if is_successful else '完成了一次冒险' }}「{{ character.name }}」！一致性得分：{{ "%.1f" | format(consistency_score * 100) }}%`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'AI异世界冒险结果',
+            text: resultText,
+            url: window.location.href
+        });
+    } else {
+        // 复制到剪贴板
+        copyToClipboard(resultText + ' ' + window.location.href);
+        showSuccess('结果已复制到剪贴板');
+    }
+}
+
+function downloadReport() {
+    // 从模板获取数据
+    const consistency_score = {{ consistency_score }};
+    const decisions_count = {{ decisions_count }};
+    const adventure_duration = {{ ((adventure.end_time - adventure.start_time).total_seconds() / 60) | round(1) }};
+    const adventure_timestamp = '{{ adventure.end_time.strftime("%Y-%m-%d %H:%M:%S") if adventure.end_time else "" }}';
+    
+    const reportData = {
+        character: '{{ character.name }}',
+        world: '{{ world_name }}',
+        result: '{{ "觉醒成功" if is_successful else "觉醒失败" }}',
+        score: consistency_score,
+        decisions: decisions_count,
+        duration: adventure_duration,
+        timestamp: adventure_timestamp
+    };
+    
+    const reportContent = `
+AI异世界冒险报告
+
+角色名称：${reportData.character}
+冒险世界：${reportData.world}
+冒险结果：${reportData.result}
+一致性得分：${(reportData.score * 100).toFixed(1)}%
+完成决策：${reportData.decisions}个
+冒险时长：${reportData.duration}分钟
+完成时间：${reportData.timestamp}
+
+感谢您体验AI异世界冒险游戏！
+    `;
+    
+    const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${reportData.character}_冒险报告.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// 页面加载动画
+$(document).ready(function() {
+    $('.result-container').addClass('fade-in');
+    
+    // 得分动画
+    const scoreElement = $('.score-number');
+    const targetScore = {{ "%.1f" | format(consistency_score * 100) }};
+    
+    $({score: 0}).animate({score: targetScore}, {
+        duration: 2000,
+        step: function() {
+            scoreElement.text(this.score.toFixed(1) + '%');
+        },
+        complete: function() {
+            scoreElement.text(targetScore + '%');
+        }
+    });
+});
+</script>
+{% endblock %}

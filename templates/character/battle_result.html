@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}对战结果 - {{ battle.title }}{% endblock %}
+
+{% block styles %}
+<style>
+.battle-result-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.battle-title {
+    color: #2c3e50;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.battle-story {
+    line-height: 1.8;
+    font-size: 1.1rem;
+    color: #34495e;
+    margin-bottom: 2rem;
+    white-space: pre-wrap;
+    max-height: none;
+    overflow: visible;
+}
+
+.battle-summary {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    border-left: 4px solid #3498db;
+}
+
+.battle-summary h5 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.battle-summary p {
+    margin-bottom: 0.5rem;
+}
+
+.battle-highlights {
+    background: #e8f4fc;
+    padding: 1.5rem;
+    border-radius: 10px;
+}
+
+.battle-highlights h5 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.battle-highlights ul {
+    padding-left: 1.5rem;
+}
+
+.battle-highlights li {
+    margin-bottom: 0.5rem;
+    color: #34495e;
+}
+
+.action-buttons {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.action-buttons .btn {
+    margin: 0 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+    border-radius: 50px;
+}
+
+.character-card {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.character-info {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    min-width: 200px;
+    margin: 0.5rem;
+}
+
+.character-info h5 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.character-info .status {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.winner-badge {
+    background: #f39c12;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* 确保页面可以正常滚动 */
+body {
+    overflow: auto !important;
+    height: auto !important;
+}
+
+/* 移除可能的模态框相关样式 */
+.modal-backdrop {
+    display: none !important;
+}
+
+.modal {
+    display: none !important;
+}
+
+/* 确保内容可以正常显示 */
+.main-content {
+    overflow: visible !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="battle-result-container magic-card">
+    <div class="character-card">
+        <div class="character-info">
+            <h5>{{ battle.character_a.name }}</h5>
+            <div class="status">参赛角色</div>
+        </div>
+        
+        <div class="vs-badge" style="font-size: 1.5rem; font-weight: bold; color: #e74c3c;">
+            VS
+        </div>
+        
+        <div class="character-info">
+            <h5>{{ battle.character_b.name }}</h5>
+            <div class="status">参赛角色</div>
+        </div>
+    </div>
+    
+    <h1 class="battle-title">{{ battle.title }}</h1>
+    
+    <div class="battle-story">
+        {{ battle.battle_story }}
+    </div>
+    
+    <div class="battle-summary">
+        <h5>战斗结果</h5>
+        <p><strong>获胜者：</strong>
+            <span class="winner-badge">{{ battle.winner.name if battle.winner else '平局' }}</span>
+        </p>
+        <p><strong>获胜原因：</strong>{{ battle.winner_reason }}</p>
+        {% if battle.battle_summary %}
+        <p><strong>战斗概要：</strong>{{ battle.battle_summary }}</p>
+        {% endif %}
+    </div>
+    
+    {% if battle.get_highlights() %}
+    <div class="battle-highlights">
+        <h5>精彩片段</h5>
+        <ul>
+            {% for highlight in battle.get_highlights() %}
+            <li>{{ highlight }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <div class="action-buttons">
+        <a href="{{ url_for('character.library') }}" class="btn btn-primary">
+            <i class="fas fa-users me-2"></i>返回角色库
+        </a>
+        <a href="{{ url_for('character.detail', character_id=battle.character_a.id) }}" class="btn btn-info">
+            <i class="fas fa-user me-2"></i>查看{{ battle.character_a.name }}
+        </a>
+        <a href="{{ url_for('character.detail', character_id=battle.character_b.id) }}" class="btn btn-info">
+            <i class="fas fa-user me-2"></i>查看{{ battle.character_b.name }}
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 确保页面可以正常滚动
+document.addEventListener('DOMContentLoaded', function() {
+    // 强制设置body样式
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    
+    // 移除可能存在的模态框遮罩
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    
+    document.body.classList.remove('modal-open');
+    
+    // 如果有加载遮罩，确保隐藏它
+    const loadingOverlay = document.getElementById('loading-overlay');
+    if (loadingOverlay) {
+        loadingOverlay.style.display = 'none';
+    }
+    
+    // 确保主内容区域可以正常滚动
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.overflow = 'visible';
+    }
+});
+
+// 页面加载完成后再次确保样式正确
+window.addEventListener('load', function() {
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    
+    document.body.classList.remove('modal-open');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}与{{ character.name }}对话 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header magic-card mb-3">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="character-avatar">
+                    {% if character.portrait_path %}
+                        <img src="{{ character.portrait_path | image_url }}" alt="{{ character.name }}">
+                    {% elif character.image_path %}
+                        <img src="{{ character.image_path | image_url }}" alt="{{ character.name }}">
+                    {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col">
+                <h2 class="chat-title">与{{ character.name }}对话</h2>
+                <p class="chat-subtitle">{{ character.name }}已经觉醒，可以与你自由对话了</p>
+            </div>
+            <div class="col-auto">
+                <a href="{{ url_for('character.detail', character_id=character.id) }}" 
+                   class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>返回
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-main magic-card">
+        <!-- 聊天消息区域 -->
+        <div class="chat-messages" id="chat-messages">
+            <div class="system-message">
+                <i class="fas fa-info-circle me-2"></i>
+                你现在可以与{{ character.name }}自由对话了！
+            </div>
+        </div>
+        
+        <!-- 输入区域 -->
+        <div class="chat-input-area">
+            <form id="chat-form" class="chat-form">
+                <div class="input-group">
+                    <textarea id="message-input" class="form-control" 
+                              placeholder="输入你想对{{ character.name }}说的话..." 
+                              rows="2" maxlength="500"></textarea>
+                    <button type="submit" class="btn btn-primary" id="send-button">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-hint">
+                    <span id="char-count">0</span>/500 字符 · 按 Ctrl+Enter 快速发送
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.chat-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-header {
+    flex-shrink: 0;
+}
+
+.character-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--bs-warning);
+}
+
+.character-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-muted);
+}
+
+.chat-title {
+    color: var(--bs-warning);
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.chat-subtitle {
+    color: var(--bs-muted);
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.system-message {
+    text-align: center;
+    color: var(--bs-info);
+    padding: 15px;
+    background: rgba(var(--bs-info-rgb), 0.1);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.message {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.character {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    position: relative;
+}
+
+.message.user .message-bubble {
+    background: var(--bs-primary);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.character .message-bubble {
+    background: rgba(255,255,255,0.1);
+    border-bottom-left-radius: 4px;
+}
+
+.message-time {
+    font-size: 0.8rem;
+    color: var(--bs-muted);
+    margin-top: 5px;
+}
+
+.message.user .message-time {
+    text-align: right;
+}
+
+.chat-input-area {
+    padding: 20px;
+    flex-shrink: 0;
+}
+
+.chat-form textarea {
+    resize: none;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: inherit;
+}
+
+.chat-form textarea:focus {
+    border-color: var(--bs-primary);
+    box-shadow: none;
+}
+
+.input-hint {
+    font-size: 0.8rem;
+    color: var(--bs-muted);
+    margin-top: 8px;
+    text-align: right;
+}
+
+#send-button {
+    height: auto;
+    padding: 0 20px;
+}
+
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    color: var(--bs-muted);
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.typing-dots {
+    display: inline-flex;
+    margin-left: 8px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bs-muted);
+    margin: 0 1px;
+    animation: typing 1.4s infinite;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    30% {
+        transform: translateY(-10px);
+        opacity: 1;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let chatHistory = [];
+
+$(document).ready(function() {
+    initializeChat();
+});
+
+function initializeChat() {
+    const messageInput = $('#message-input');
+    const charCount = $('#char-count');
+    const chatForm = $('#chat-form');
+    
+    // 字符计数
+    messageInput.on('input', function() {
+        const length = $(this).val().length;
+        charCount.text(length);
+        
+        if (length > 500) {
+            charCount.addClass('text-danger');
+        } else {
+            charCount.removeClass('text-danger');
+        }
+    });
+    
+    // Ctrl+Enter 发送
+    messageInput.on('keydown', function(e) {
+        if (e.ctrlKey && e.keyCode === 13) {
+            chatForm.submit();
+        }
+    });
+    
+    // 表单提交
+    chatForm.on('submit', function(e) {
+        e.preventDefault();
+        sendMessage();
+    });
+    
+    // 自动滚动到底部
+    scrollToBottom();
+}
+
+function sendMessage() {
+    const messageInput = $('#message-input');
+    const message = messageInput.val().trim();
+    
+    if (!message) {
+        return;
+    }
+    
+    if (message.length > 500) {
+        alert('消息长度不能超过500字符');
+        return;
+    }
+    
+    // 显示用户消息
+    addMessage('user', message);
+    
+    // 清空输入框
+    messageInput.val('');
+    $('#char-count').text('0');
+    
+    // 显示输入状态
+    showTypingIndicator();
+    
+    // 发送到服务器
+    $.ajax({
+        url: '{{ url_for("character.chat", character_id=character.id) }}',
+        method: 'POST',
+        data: {
+            message: message,
+            chat_history: JSON.stringify(chatHistory)
+        },
+        success: function(response) {
+            hideTypingIndicator();
+            
+            if (response.success) {
+                // 显示角色回复
+                addMessage('character', response.response);
+                
+                // 更新聊天历史
+                chatHistory.push({role: 'user', content: message});
+                chatHistory.push({role: 'assistant', content: response.response});
+                
+                // 限制历史记录长度
+                if (chatHistory.length > 20) {
+                    chatHistory = chatHistory.slice(-20);
+                }
+            } else {
+                addSystemMessage('发送失败：' + (response.error || '未知错误'));
+            }
+        },
+        error: function() {
+            hideTypingIndicator();
+            addSystemMessage('网络错误，请重试');
+        }
+    });
+}
+
+function addMessage(sender, content) {
+    const messagesContainer = $('#chat-messages');
+    const time = new Date().toLocaleTimeString();
+    
+    const messageHtml = `
+        <div class="message ${sender}">
+            <div class="message-bubble">
+                <div class="message-content">${escapeHtml(content)}</div>
+                <div class="message-time">${time}</div>
+            </div>
+        </div>
+    `;
+    
+    messagesContainer.append(messageHtml);
+    scrollToBottom();
+}
+
+function addSystemMessage(content) {
+    const messagesContainer = $('#chat-messages');
+    const messageHtml = `
+        <div class="system-message">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            ${escapeHtml(content)}
+        </div>
+    `;
+    messagesContainer.append(messageHtml);
+    scrollToBottom();
+}
+
+function showTypingIndicator() {
+    const messagesContainer = $('#chat-messages');
+    const typingHtml = `
+        <div class="typing-indicator" id="typing-indicator">
+            {{ character.name }}正在输入
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    `;
+    messagesContainer.append(typingHtml);
+    scrollToBottom();
+}
+
+function hideTypingIndicator() {
+    $('#typing-indicator').remove();
+}
+
+function scrollToBottom() {
+    const messagesContainer = $('#chat-messages');
+    messagesContainer.scrollTop(messagesContainer[0].scrollHeight);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

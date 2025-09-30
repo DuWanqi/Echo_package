@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{{ character.name }} - 角色详情{% endblock %}
+
+{% block content %}
+<div class="character-detail-container">
+    <div class="character-detail-card magic-card">
+        <div class="row">
+            <!-- 角色图片 -->
+            <div class="col-md-4">
+                <div class="character-portrait">
+                    {% if character.portrait_path %}
+                        <img src="{{ character.portrait_path | image_url }}" alt="{{ character.name }}" class="portrait-image">
+                    {% elif character.image_path %}
+                        <img src="{{ character.image_path | image_url }}" alt="{{ character.name }}" class="portrait-image">
+                    {% else %}
+                        <div class="placeholder-portrait">
+                            <i class="fas fa-user fa-4x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- 觉醒状态 -->
+                    <div class="awakened-status">
+                        {% if character.is_awakened %}
+                            <span class="badge bg-warning fs-6">
+                                <i class="fas fa-star me-1"></i>已觉醒
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary fs-6">
+                                <i class="fas fa-moon me-1"></i>未觉醒
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 角色信息 -->
+            <div class="col-md-8">
+                <div class="character-info">
+                    <h1 class="character-name">{{ character.name }}</h1>
+                    <p class="character-created">
+                        <i class="fas fa-calendar me-2"></i>
+                        创建于 {{ character.created_at.strftime('%Y年%m月%d日') if character.created_at else '未知' }}
+                    </p>
+                    
+                    <!-- 背景故事 -->
+                    <div class="info-section mb-4">
+                        <h3 class="section-title">
+                            <i class="fas fa-book me-2"></i>背景故事
+                        </h3>
+                        <p class="section-content">{{ character.background_story }}</p>
+                    </div>
+                    
+                    <!-- 性格特征 -->
+                    <div class="info-section mb-4">
+                        <h3 class="section-title">
+                            <i class="fas fa-heart me-2"></i>性格特征
+                        </h3>
+                        <p class="section-content">{{ character.personality_settings }}</p>
+                    </div>
+                    
+                    <!-- 冒险历史 -->
+                    {% if adventure_summary %}
+                    <div class="info-section mb-4">
+                        <h3 class="section-title">
+                            <i class="fas fa-globe me-2"></i>冒险历史
+                        </h3>
+                        <p class="section-content">{{ adventure_summary }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="character-actions text-center mt-4">
+            {% if character.is_awakened %}
+                <a href="{{ url_for('character.chat', character_id=character.id) }}" 
+                   class="btn btn-success btn-lg me-3">
+                    <i class="fas fa-comments me-2"></i>与{{ character.name }}对话
+                </a>
+            {% else %}
+                <a href="{{ url_for('adventure.world_select', character_id=character.id) }}" 
+                   class="btn btn-warning btn-lg me-3">
+                    <i class="fas fa-magic me-2"></i>开始冒险
+                </a>
+            {% endif %}
+            
+            <a href="{{ url_for('character.library') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>返回角色库
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.character-detail-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.character-portrait {
+    position: relative;
+    text-align: center;
+}
+
+.portrait-image {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.placeholder-portrait {
+    width: 100%;
+    max-width: 300px;
+    height: 400px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-muted);
+    margin: 0 auto;
+}
+
+.awakened-status {
+    margin-top: 15px;
+}
+
+.character-name {
+    color: var(--bs-warning);
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.character-created {
+    color: var(--bs-muted);
+    margin-bottom: 30px;
+}
+
+.info-section {
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--bs-info);
+}
+
+.section-title {
+    color: var(--bs-info);
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.section-content {
+    line-height: 1.6;
+    margin: 0;
+}
+
+.character-actions {
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+
+{% block title %}角色对战 - AI异世界冒险{% endblock %}
+
+{% block styles %}
+<style>
+/* 完全独立的对战页面样式，不依赖任何模态框 */
+.battle-fresh-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    color: #2c3e50;
+}
+
+.battle-fresh-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #eee;
+}
+
+.battle-fresh-title {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.character-fresh-vs {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+}
+
+.character-fresh-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 15px;
+    min-width: 250px;
+    margin: 1rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.character-fresh-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 1rem;
+    border: 3px solid #3498db;
+}
+
+.character-fresh-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.character-fresh-status {
+    font-size: 1rem;
+    color: #7f8c8d;
+}
+
+.vs-fresh-symbol {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #e74c3c;
+    margin: 0 1rem;
+}
+
+.battle-fresh-content {
+    margin: 2rem 0;
+}
+
+.battle-fresh-story {
+    line-height: 1.8;
+    font-size: 1.1rem;
+    color: #34495e;
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    white-space: pre-wrap;
+    max-height: none;
+    overflow: visible;
+}
+
+.battle-fresh-result {
+    background: #e8f4fc;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+}
+
+.battle-fresh-result h3 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.result-fresh-item {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 10px;
+}
+
+.result-fresh-label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.result-fresh-value {
+    color: #34495e;
+}
+
+.winner-fresh-badge {
+    background: #f39c12;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 0.5rem;
+}
+
+.highlights-fresh {
+    background: #fff3cd;
+    padding: 2rem;
+    border-radius: 15px;
+}
+
+.highlights-fresh h3 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.highlights-fresh-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.highlights-fresh-list li {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: white;
+    border-radius: 10px;
+    border-left: 4px solid #f39c12;
+}
+
+.navigation-fresh {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #eee;
+}
+
+.nav-fresh-button {
+    margin: 0 0.5rem;
+    padding: 0.75rem 2rem;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.nav-fresh-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* 确保页面可以正常滚动 - 强制覆盖任何可能的模态框样式 */
+body {
+    overflow: auto !important;
+    height: auto !important;
+    position: static !important;
+}
+
+/* 移除所有可能的模态框相关样式 */
+.modal-backdrop {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.modal {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.modal-open {
+    overflow: auto !important;
+    padding-right: 0 !important;
+}
+
+.main-content {
+    overflow: visible !important;
+    position: static !important;
+}
+
+/* 加载动画 */
+#battle-fresh-loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    display: none;
+}
+
+.loading-fresh-content {
+    text-align: center;
+    color: white;
+}
+
+.spinner-fresh {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #3498db;
+    animation: spin 1s ease-in-out infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 加载动画 -->
+<div id="battle-fresh-loading">
+    <div class="loading-fresh-content">
+        <div class="spinner-fresh"></div>
+        <p>正在生成对战故事...</p>
+    </div>
+</div>
+
+<div class="battle-fresh-container">
+    <div class="battle-fresh-header">
+        <h1 class="battle-fresh-title">角色对战</h1>
+        <p>见证两位角色的精彩对决</p>
+    </div>
+    
+    <div class="character-fresh-vs">
+        {% if battle %}
+        <div class="character-fresh-card">
+            {% if battle.character_a.image_path %}
+            <img src="{{ url_for('static', filename=battle.character_a.image_path) }}" alt="{{ battle.character_a.name }}" class="character-fresh-image">
+            {% else %}
+            <div class="character-fresh-image-placeholder" style="width: 120px; height: 120px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            <h3 class="character-fresh-name">{{ battle.character_a.name }}</h3>
+            <p class="character-fresh-status">参赛角色</p>
+        </div>
+        
+        <div class="vs-fresh-symbol">VS</div>
+        
+        <div class="character-fresh-card">
+            {% if battle.character_b.image_path %}
+            <img src="{{ url_for('static', filename=battle.character_b.image_path) }}" alt="{{ battle.character_b.name }}" class="character-fresh-image">
+            {% else %}
+            <div class="character-fresh-image-placeholder" style="width: 120px; height: 120px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            <h3 class="character-fresh-name">{{ battle.character_b.name }}</h3>
+            <p class="character-fresh-status">参赛角色</p>
+        </div>
+        {% else %}
+        <div class="character-fresh-card">
+            <div class="character-fresh-image-placeholder" style="width: 120px; height: 120px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user fa-3x text-muted"></i>
+            </div>
+            <h3 class="character-fresh-name">角色A</h3>
+            <p class="character-fresh-status">参赛角色</p>
+        </div>
+        
+        <div class="vs-fresh-symbol">VS</div>
+        
+        <div class="character-fresh-card">
+            <div class="character-fresh-image-placeholder" style="width: 120px; height: 120px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user fa-3x text-muted"></i>
+            </div>
+            <h3 class="character-fresh-name">角色B</h3>
+            <p class="character-fresh-status">参赛角色</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="battle-fresh-content">
+        <div class="battle-fresh-story">
+            {% if battle %}
+            {{ battle.battle_story }}
+            {% else %}
+            正在生成对战故事，请稍候...
+            {% endif %}
+        </div>
+        
+        <div class="battle-fresh-result">
+            <h3>战斗结果</h3>
+            <div class="result-fresh-item">
+                <span class="result-fresh-label">获胜者：</span>
+                <span class="result-fresh-value">
+                    {% if battle %}
+                    {{ battle.winner.name if battle.winner else '平局' }}
+                    {% else %}
+                    计算中...
+                    {% endif %}
+                </span>
+            </div>
+            <div class="result-fresh-item">
+                <span class="result-fresh-label">获胜原因：</span>
+                <span class="result-fresh-value">
+                    {% if battle %}
+                    {{ battle.winner_reason }}
+                    {% else %}
+                    计算中...
+                    {% endif %}
+                </span>
+            </div>
+            {% if battle and battle.battle_summary %}
+            <div class="result-fresh-item">
+                <span class="result-fresh-label">战斗概要：</span>
+                <span class="result-fresh-value">{{ battle.battle_summary }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if battle and battle.get_highlights() %}
+        <div class="highlights-fresh">
+            <h3>精彩片段</h3>
+            <ul class="highlights-fresh-list">
+                {% for highlight in battle.get_highlights() %}
+                <li>{{ highlight }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% elif not battle %}
+        <div class="highlights-fresh">
+            <h3>精彩片段</h3>
+            <ul class="highlights-fresh-list">
+                <li>正在生成精彩片段...</li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="navigation-fresh">
+        <a href="{{ url_for('character.library') }}" class="btn btn-primary nav-fresh-button">
+            <i class="fas fa-users me-2"></i>返回角色库
+        </a>
+        {% if battle %}
+        <a href="{{ url_for('character.detail', character_id=battle.character_a.id) }}" class="btn btn-info nav-fresh-button">
+            <i class="fas fa-user me-2"></i>查看{{ battle.character_a.name }}
+        </a>
+        <a href="{{ url_for('character.detail', character_id=battle.character_b.id) }}" class="btn btn-info nav-fresh-button">
+            <i class="fas fa-user me-2"></i>查看{{ battle.character_b.name }}
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 确保页面可以正常滚动
+document.addEventListener('DOMContentLoaded', function() {
+    // 强制设置body样式
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    document.body.style.position = 'static';
+    
+    // 移除可能存在的模态框遮罩
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => {
+        backdrop.style.display = 'none';
+        backdrop.style.visibility = 'hidden';
+        backdrop.style.opacity = '0';
+        backdrop.style.pointerEvents = 'none';
+    });
+    
+    document.body.classList.remove('modal-open');
+    
+    // 隐藏加载动画
+    const loading = document.getElementById('battle-fresh-loading');
+    if (loading) {
+        loading.style.display = 'none';
+    }
+    
+    // 确保主内容区域可以正常滚动
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.overflow = 'visible';
+        mainContent.style.position = 'static';
+    }
+    
+    // 移除所有模态框
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.style.display = 'none';
+        modal.style.visibility = 'hidden';
+        modal.style.opacity = '0';
+        modal.style.pointerEvents = 'none';
+    });
+});
+
+// 页面加载完成后再次确保样式正确
+window.addEventListener('load', function() {
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    document.body.style.position = 'static';
+    
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => {
+        backdrop.style.display = 'none';
+        backdrop.style.visibility = 'hidden';
+        backdrop.style.opacity = '0';
+        backdrop.style.pointerEvents = 'none';
+    });
+    
+    document.body.classList.remove('modal-open');
+    
+    // 移除所有模态框
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.style.display = 'none';
+        modal.style.visibility = 'hidden';
+        modal.style.opacity = '0';
+        modal.style.pointerEvents = 'none';
+    });
+});
+
+// 页面显示时再次确保样式正确
+window.addEventListener('pageshow', function() {
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    document.body.style.position = 'static';
+    
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => {
+        backdrop.style.display = 'none';
+        backdrop.style.visibility = 'hidden';
+        backdrop.style.opacity = '0';
+        backdrop.style.pointerEvents = 'none';
+    });
+    
+    document.body.classList.remove('modal-open');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,2 @@
+双击exe文件启动，然后请打开浏览器访问http://localhost:5000，注意首次使用请在设置页面配置 OpenRouter API Key
+注意本项目只会使用免费模型，请确保您游玩前OpenRouter账号今日还有免费次数

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}页面未找到 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="error-container text-center">
+    <div class="magic-card">
+        <div class="error-icon">
+            <i class="fas fa-compass fa-4x text-muted mb-4"></i>
+        </div>
+        <h1 class="error-title">404</h1>
+        <h2 class="error-subtitle">页面未找到</h2>
+        <p class="error-message">
+            看起来你迷失在了异世界的迷雾中...<br>
+            我们找不到你要访问的页面。
+        </p>
+        <div class="error-actions mt-4">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-home me-2"></i>回到主页
+            </a>
+            <button onclick="history.back()" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>返回上页
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.error-container {
+    max-width: 600px;
+    margin: 100px auto;
+    padding: 20px;
+}
+
+.error-title {
+    font-size: 6rem;
+    font-weight: bold;
+    color: var(--bs-warning);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    margin: 0;
+}
+
+.error-subtitle {
+    font-size: 2rem;
+    color: var(--bs-light);
+    margin: 20px 0;
+}
+
+.error-message {
+    font-size: 1.2rem;
+    color: var(--bs-muted);
+    line-height: 1.6;
+    margin: 30px 0;
+}
+
+.error-actions {
+    margin-top: 40px;
+}
+</style>
+{% endblock %}

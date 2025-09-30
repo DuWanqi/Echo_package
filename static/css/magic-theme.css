@@ -1,0 +1,387 @@
+/* 魔法世界主题色彩变量 */
+:root {
+    --magic-primary: #2c1810;        /* 深棕色 */
+    --magic-secondary: #8b4513;      /* 马鞍棕 */
+    --magic-accent: #daa520;         /* 金色 */
+    --magic-mystical: #4b0082;       /* 神秘紫 */
+    --magic-dark: #1a0f0a;          /* 深色背景 */
+    --magic-light: #f4e4c1;         /* 浅色文字 */
+    --magic-gradient: linear-gradient(135deg, #2c1810, #8b4513, #daa520);
+    --magic-glow: 0 0 20px rgba(218, 165, 32, 0.5);
+    --magic-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* 基础魔法风格 */
+.magic-style {
+    background: var(--magic-gradient);
+    border: 2px solid var(--magic-accent);
+    border-radius: 15px;
+    box-shadow: var(--magic-glow);
+    backdrop-filter: blur(10px);
+    color: var(--magic-light);
+    font-family: 'Cinzel', 'Noto Sans SC', serif;
+}
+
+/* 魔法卡片 */
+.magic-card {
+    background: rgba(44, 24, 16, 0.95);
+    border: 2px solid var(--magic-accent);
+    border-radius: 20px;
+    box-shadow: var(--magic-shadow);
+    backdrop-filter: blur(15px);
+    color: var(--magic-light);
+    padding: 30px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.magic-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(218, 165, 32, 0.1) 50%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none; /* 防止伪元素拦截点击事件 */
+}
+
+.magic-card:hover::before {
+    opacity: 1;
+}
+
+.magic-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 50px rgba(218, 165, 32, 0.4);
+    border-color: #ffd700;
+}
+
+.magic-card-sm {
+    background: rgba(44, 24, 16, 0.9);
+    border: 1px solid var(--magic-accent);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    color: var(--magic-light);
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.magic-card-sm:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(218, 165, 32, 0.3);
+}
+
+/* 魔法按钮 */
+.magic-btn {
+    background: var(--magic-gradient);
+    border: 2px solid var(--magic-accent);
+    color: var(--magic-light);
+    font-weight: 600;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 30px;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.magic-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.magic-btn:hover::before {
+    left: 100%;
+}
+
+.magic-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(218, 165, 32, 0.4);
+    border-color: #ffd700;
+    color: #ffd700;
+}
+
+/* 选择题按钮 */
+.choice-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 10px 0;
+    padding: 15px 20px;
+    background: rgba(218, 165, 32, 0.1);
+    border: 2px solid var(--magic-accent);
+    border-radius: 15px;
+    color: var(--magic-light);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.choice-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: rgba(218, 165, 32, 0.2);
+    transition: width 0.3s ease;
+}
+
+.choice-btn:hover {
+    background: rgba(218, 165, 32, 0.3);
+    transform: translateX(10px);
+    box-shadow: 0 5px 20px rgba(218, 165, 32, 0.4);
+    border-color: #ffd700;
+}
+
+.choice-btn:hover::before {
+    width: 100%;
+}
+
+.choice-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    background: var(--magic-accent);
+    color: var(--magic-dark);
+    text-align: center;
+    border-radius: 50%;
+    margin-right: 15px;
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.choice-text {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+/* 任务容器样式 */
+.task-container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: rgba(44, 24, 16, 0.95);
+    border: 2px solid var(--magic-accent);
+    border-radius: 20px;
+    box-shadow: var(--magic-shadow);
+    backdrop-filter: blur(15px);
+    color: var(--magic-light);
+    overflow: hidden;
+}
+
+.task-header {
+    background: var(--magic-gradient);
+    padding: 25px 30px;
+    border-bottom: 2px solid var(--magic-accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--magic-light);
+    margin: 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.stage-indicator {
+    background: rgba(218, 165, 32, 0.2);
+    border: 1px solid var(--magic-accent);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.scenario-section {
+    background: rgba(75, 0, 130, 0.1);
+    padding: 25px 30px;
+    border-bottom: 1px solid rgba(218, 165, 32, 0.3);
+}
+
+.scenario-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    font-style: italic;
+    text-align: center;
+    margin: 0;
+}
+
+.task-content {
+    padding: 25px 30px;
+}
+
+.task-description {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.choices-container {
+    margin: 20px 0;
+}
+
+.response-section {
+    margin: 20px 0;
+}
+
+.response-section label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--magic-accent);
+}
+
+.response-input {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    background: rgba(218, 165, 32, 0.1);
+    border: 2px solid var(--magic-accent);
+    border-radius: 10px;
+    color: var(--magic-light);
+    font-size: 16px;
+    resize: vertical;
+    transition: all 0.3s ease;
+}
+
+.response-input:focus {
+    outline: none;
+    border-color: #ffd700;
+    box-shadow: 0 0 15px rgba(218, 165, 32, 0.3);
+}
+
+.response-input::placeholder {
+    color: rgba(244, 228, 193, 0.6);
+}
+
+.char-counter {
+    text-align: right;
+    margin-top: 5px;
+    font-size: 14px;
+    color: rgba(244, 228, 193, 0.7);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    padding: 25px 30px;
+    border-top: 1px solid rgba(218, 165, 32, 0.3);
+}
+
+/* 进度条 */
+.magic-progress {
+    background: rgba(44, 24, 16, 0.5);
+    border: 1px solid var(--magic-accent);
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.magic-progress-bar {
+    background: var(--magic-gradient);
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    position: relative;
+}
+
+.magic-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .task-container {
+        margin: 10px;
+        border-radius: 15px;
+    }
+    
+    .task-header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .task-title {
+        font-size: 1.5rem;
+    }
+    
+    .scenario-section,
+    .task-content {
+        padding: 20px;
+    }
+    
+    .choice-btn {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+    
+    .choice-letter {
+        width: 30px;
+        height: 30px;
+        margin-right: 12px;
+        font-size: 16px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        padding: 20px;
+    }
+}
+
+/* 特殊效果 */
+.magic-sparkle {
+    position: relative;
+}
+
+.magic-sparkle::before {
+    content: '✨';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    animation: sparkle 2s infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}

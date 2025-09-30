@@ -1,0 +1,908 @@
+/* 冒险系统样式 */
+
+/* 魔法主题样式 - 紫色主色调 */
+:root {
+    --magic-purple-dark: #2D1B69;
+    --magic-purple-medium: #6A0DAD;
+    --magic-purple-light: #9370DB;
+    --magic-gold: #FFD700;
+    --magic-text-light: #E0E0E0;
+}
+
+/* 魔法主容器 - 左右布局 */
+.adventure-container {
+    display: flex;
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--magic-purple-dark) 0%, var(--magic-purple-medium) 50%, var(--magic-purple-light) 100%);
+}
+
+/* 动态背景图层 */
+.adventure-container::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.25;
+    z-index: -1;
+    transition: opacity 0.5s ease-in-out, background-image 0.3s ease;
+}
+
+/* 背景图类型 */
+.adventure-container.bg-station::before {
+    background-image: url('../images/backgrounds/bg_station.png');
+}
+
+.adventure-container.bg-train::before {
+    background-image: url('../images/backgrounds/bg_train.png');
+}
+
+.adventure-container.bg-academy::before {
+    background-image: url('../images/backgrounds/bg_academy.png');
+}
+
+.adventure-container.bg-classroom::before {
+    background-image: url('../images/backgrounds/bg_classroom.png');
+}
+
+.adventure-container.bg-other::before {
+    background-image: url('../images/backgrounds/bg_other.png');
+}
+
+/* 左侧角色立绘区域 */
+.character-portrait-section {
+    flex: 0 0 300px;
+    max-width: 33.33%; /* 最大占1/3宽度 */
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.character-card {
+    background: linear-gradient(135deg, rgba(106, 13, 173, 0.15), rgba(255, 215, 0, 0.1));
+    border: 2px solid var(--magic-gold);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(45, 27, 105, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.character-portrait {
+    width: 100%;
+    max-width: 250px;
+    height: 320px; /* 稍微减小高度 */
+    object-fit: cover;
+    border-radius: 10px;
+    border: 3px solid var(--magic-gold);
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(45, 27, 105, 0.4);
+}
+
+.character-portrait.placeholder {
+    background: rgba(106, 13, 173, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--magic-gold);
+    border: 2px dashed var(--magic-gold);
+}
+
+.character-info {
+    color: var(--magic-text-light);
+}
+
+.character-name {
+    color: var(--magic-gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 1.2em;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.character-background {
+    font-size: 0.9em;
+    line-height: 1.4;
+    color: rgba(224, 224, 224, 0.9);
+    margin: 0;
+}
+
+/* 右侧任务内容区域 */
+.task-content-section {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 992px) {
+    .adventure-container {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .character-portrait-section {
+        flex: none;
+        position: static;
+    }
+    
+    .character-card {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 20px;
+        padding: 15px;
+    }
+    
+    .character-portrait {
+        width: 120px;
+        height: 160px;
+        margin-bottom: 0;
+    }
+    
+    .character-info {
+        flex: 1;
+    }
+}
+
+/* 原有的任务容器样式 */
+.task-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+}
+
+.task-container.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 任务头部 - 紫色魔法主题 */
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid rgba(255, 215, 0, 0.4);
+    position: relative;
+}
+
+.task-header::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        var(--magic-gold) 50%, 
+        transparent 100%);
+    animation: headerGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes headerGlow {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.task-title {
+    background: linear-gradient(45deg, var(--magic-gold), var(--magic-purple-glow));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.stage-indicator {
+    background: linear-gradient(45deg, 
+        var(--magic-purple-medium) 0%, 
+        var(--magic-gold) 50%,
+        var(--magic-purple-medium) 100%);
+    color: var(--magic-text-light);
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1rem;
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+}
+
+/* 进度条 - 紫色魔法主题 */
+.progress-section {
+    margin-bottom: 35px;
+}
+
+.magic-progress {
+    height: 12px;
+    background: linear-gradient(145deg, 
+        rgba(45, 27, 105, 0.4) 0%, 
+        rgba(26, 13, 38, 0.6) 100%);
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.magic-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, 
+        var(--magic-purple-medium) 0%, 
+        var(--magic-gold) 30%,
+        var(--magic-purple-light) 60%,
+        var(--magic-gold) 100%);
+    background-size: 200% 100%;
+    border-radius: 12px;
+    transition: width 0.8s ease;
+    animation: progressShimmer 3s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    position: relative;
+}
+
+.magic-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.4) 50%, 
+        transparent 100%);
+    animation: progressGlow 2s ease-in-out infinite;
+}
+
+@keyframes progressShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes progressGlow {
+    0%, 100% { transform: translateX(-100%); }
+    50% { transform: translateX(100%); }
+}
+
+.progress-text {
+    font-size: 1rem;
+    color: var(--magic-text-medium);
+    text-align: center;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* 场景描述 - 紫色魔法主题 */
+.scenario-section {
+    background: linear-gradient(145deg, 
+        rgba(106, 13, 173, 0.15) 0%, 
+        rgba(75, 0, 130, 0.2) 50%,
+        rgba(45, 27, 105, 0.15) 100%);
+    border-left: 6px solid var(--magic-gold);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 35px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(45, 27, 105, 0.3);
+}
+
+.scenario-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(180deg, 
+        var(--magic-gold) 0%, 
+        var(--magic-purple-glow) 50%,
+        var(--magic-gold) 100%);
+    animation: borderGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes borderGlow {
+    0% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.scenario-title {
+    background: linear-gradient(45deg, var(--magic-gold), var(--magic-purple-glow));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    font-family: 'Cinzel', serif;
+}
+
+.scenario-text {
+    line-height: 1.8;
+    font-size: 1.1rem;
+    color: var(--magic-text-light);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    text-align: justify;
+}
+
+/* 任务内容 */
+.task-content {
+    margin-bottom: 25px;
+}
+
+.task-subtitle {
+    color: var(--bs-warning);
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.task-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+/* 选择题样式 */
+.choices-container {
+    margin-bottom: 30px;
+}
+
+.choices-title {
+    color: var(--bs-success);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+}
+
+.choice-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    transform: translateX(-20px);
+    opacity: 0;
+}
+
+.choice-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--bs-primary);
+    transform: translateX(5px);
+}
+
+.choice-btn.selected {
+    background: rgba(var(--bs-success-rgb), 0.2);
+    border-color: var(--bs-success);
+    color: var(--bs-success);
+}
+
+.choice-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: var(--bs-primary);
+    color: white;
+    border-radius: 50%;
+    margin-right: 15px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.choice-btn.selected .choice-letter {
+    background: var(--bs-success);
+}
+
+.choice-text {
+    flex: 1;
+    text-align: left;
+    line-height: 1.4;
+}
+
+/* 开放问答样式 */
+.response-section {
+    margin-bottom: 30px;
+}
+
+.response-title {
+    color: var(--bs-success);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+}
+
+.response-input {
+    width: 100%;
+    min-height: 150px;
+    padding: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.response-input:focus {
+    outline: none;
+    border-color: var(--bs-primary);
+}
+
+.response-input.is-valid {
+    border-color: var(--bs-success);
+}
+
+.response-input.is-invalid {
+    border-color: var(--bs-danger);
+}
+
+.char-counter {
+    text-align: right;
+    margin-top: 8px;
+    font-size: 0.9rem;
+}
+
+.response-tips {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.response-tips h5 {
+    color: var(--bs-info);
+    margin-bottom: 15px;
+}
+
+.response-tips ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.response-tips li {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* 操作按钮 */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+/* 世界选择样式 */
+.world-select-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.characters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.character-card {
+    position: relative;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.character-card input[type="radio"] {
+    display: none;
+}
+
+.character-label {
+    display: block;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid transparent;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.character-card:hover .character-label {
+    border-color: var(--bs-primary);
+    transform: translateY(-5px);
+}
+
+.character-card input:checked + .character-label {
+    border-color: var(--bs-success);
+    background: rgba(var(--bs-success-rgb), 0.1);
+}
+
+.character-image {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+}
+
+.character-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--bs-muted);
+}
+
+.character-info {
+    padding: 20px;
+}
+
+.character-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--bs-primary);
+}
+
+.character-description {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--bs-muted);
+    margin: 0;
+}
+
+.character-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: var(--bs-success);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.character-card input:checked + .character-label .character-overlay {
+    opacity: 1;
+}
+
+/* 世界卡片样式 */
+.worlds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.world-card-large {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.world-card-large input[type="radio"] {
+    display: none;
+}
+
+.world-label {
+    display: block;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 3px solid transparent;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.world-card-large:hover .world-label {
+    border-color: var(--bs-warning);
+    transform: translateY(-8px);
+}
+
+.world-card-large input:checked + .world-label {
+    border-color: var(--bs-success);
+    background: rgba(var(--bs-success-rgb), 0.1);
+}
+
+.world-header {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.world-image {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.world-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.world-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.8;
+}
+
+.world-content {
+    padding: 25px;
+}
+
+.world-name {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--bs-warning);
+    margin-bottom: 15px;
+}
+
+.world-description {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    color: var(--bs-light);
+}
+
+.world-details {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--bs-info);
+}
+
+.world-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.feature-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    background: rgba(var(--bs-warning-rgb), 0.2);
+    border: 1px solid var(--bs-warning);
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: var(--bs-warning);
+}
+
+.world-select-overlay {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: var(--bs-success);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.world-card-large input:checked + .world-label .world-select-overlay {
+    opacity: 1;
+}
+
+/* 结果页面样式 */
+.result-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.result-icon {
+    margin-bottom: 20px;
+}
+
+.result-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.result-title.success {
+    color: var(--bs-success);
+}
+
+.result-title.failure {
+    color: var(--bs-warning);
+}
+
+.result-message {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    line-height: 1.4;
+}
+
+.consistency-score {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.score-display {
+    margin: 15px 0;
+}
+
+.score-number {
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--bs-warning);
+}
+
+.score-hint {
+    font-size: 0.9rem;
+    color: var(--bs-muted);
+    margin: 0;
+}
+
+.adventure-stats {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 15px;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--bs-muted);
+}
+
+.result-actions {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.share-section {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.share-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .task-header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .characters-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .worlds-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .world-details {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .share-buttons {
+        flex-direction: column;
+    }
+}
+
+/* AI分析说明样式 */
+.analysis-feedback {
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), rgba(75, 0, 130, 0.05));
+    border: 2px solid rgba(138, 43, 226, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(138, 43, 226, 0.1);
+}
+
+.analysis-feedback h5 {
+    color: #8a2be2;
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+
+.feedback-content {
+    background: rgba(138, 43, 226, 0.05);
+    border-radius: 8px;
+    padding: 15px;
+    border-left: 4px solid #8a2be2;
+}
+
+.feedback-text {
+    color: #f4e4c1;
+    line-height: 1.6;
+    margin: 0;
+    font-size: 0.95em;
+    text-align: left;
+}
+
+/* 觉醒失败时的特殊样式 */
+.failure-result .analysis-feedback {
+    background: linear-gradient(135deg, rgba(220, 20, 60, 0.1), rgba(139, 0, 0, 0.05));
+    border-color: rgba(220, 20, 60, 0.3);
+    box-shadow: 0 4px 15px rgba(220, 20, 60, 0.1);
+}
+
+.failure-result .analysis-feedback h5 {
+    color: #dc143c;
+}
+
+.failure-result .feedback-content {
+    background: rgba(220, 20, 60, 0.05);
+    border-left-color: #dc143c;
+}

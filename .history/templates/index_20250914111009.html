@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}AI异世界冒险 - 主页{% endblock %}
+
+{% block content %}
+<!-- 背景介绍弹窗 -->
+<div class="modal fade" id="introModal" tabindex="-1" aria-labelledby="introModalLabel" aria-hidden="false" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content magic-card">
+            <div class="modal-header">
+                <h2 class="modal-title text-center w-100" id="introModalLabel">时空管理局紧急任务</h2>
+            </div>
+            <div class="modal-body">
+                <div class="intro-content">
+                    <p class="intro-text">欢迎，时空管理局（Temporal Administration Bureau, T.A.B.）的特工。</p>
+                    <p class="intro-text">现发布紧急任务：多元宇宙的稳定性正面临前所未有的危机——"维度乱流"（Dimensional Turbulence）正在蔓延。我们所监管的时空壁垒正在崩解，来自奇幻、科幻、末日、古代等无数世界的物理与魔法法则剧烈碰撞、彼此侵蚀，形成一个个危险而不稳定的"时空奇点"。</p>
+                    <p class="intro-text">更为严峻的是，主世界的民众正被这场乱流卷入异界，散落于完全陌生或彼此错位的时空之中。他们陷入深度的"认知迷失"，遗忘了自己的身份、过往，甚至能力，并以错误的身份在混乱的维度间徘徊。</p>
+                    <p class="intro-text">你的使命，代号"觉醒计划"，是潜入这些动荡的时空奇点，定位那些失忆的关键人物，引导他们冲破意识迷雾、找回真实的自我，并最终修复濒临崩溃的位面结构。你不仅是观察者——更是引路者，是重塑命运的关键。</p>
+                    <p class="intro-text">他们的觉醒，即是宇宙重归平衡的开始。</p>
+                    <p class="intro-text">这一刻，多元宇宙的命运，正掌握于你手中。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning btn-lg px-5 py-3" id="startButton">
+                    <i class="fas fa-rocket me-2"></i>开始任务
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hero-section text-center py-5">
+    <div class="magic-card hero-card">
+        <h1 class="hero-title mb-4">
+            <i class="fas fa-magic text-warning"></i>
+            欢迎来到AI异世界冒险
+            <i class="fas fa-magic text-warning"></i>
+        </h1>
+        <p class="hero-subtitle mb-4">
+            创造你的专属角色，在魔法世界中觉醒他们的记忆
+        </p>
+        <div class="hero-stats row text-center mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                    <h3 id="total-characters">{{ stats.characters.total or 0 }}</h3>
+                    <p>创建角色</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                    <h3 id="awakened-characters">{{ stats.characters.awakened or 0 }}</h3>
+                    <p>觉醒角色</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-globe fa-2x text-warning mb-2"></i>
+                    <h3 id="completed-adventures">{{ stats.adventures.completed or 0 }}</h3>
+                    <p>完成冒险</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="main-actions row g-4 mb-5">
+    <!-- 创建角色 -->
+    <div class="col-lg-6">
+        <div class="action-card magic-card h-100">
+            <div class="action-icon">
+                <i class="fas fa-user-plus fa-3x text-warning"></i>
+            </div>
+            <h3 class="action-title">创建角色</h3>
+            <p class="action-description">
+                上传你的角色图片，设定背景故事和性格，让AI为你生成精美的角色立绘
+            </p>
+            <div class="action-features">
+                <div class="feature-item">
+                    <i class="fas fa-image me-2"></i>上传角色图片
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-paint-brush me-2"></i>AI生成立绘
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-scroll me-2"></i>自定义背景设定
+                </div>
+            </div>
+            <a href="{{ url_for('character.create') }}" class="btn btn-warning btn-lg action-btn">
+                <i class="fas fa-plus me-2"></i>开始创建
+            </a>
+        </div>
+    </div>
+
+    <!-- 角色库 -->
+    <div class="col-lg-6">
+        <div class="action-card magic-card h-100">
+            <div class="action-icon">
+                <i class="fas fa-users fa-3x text-info"></i>
+            </div>
+            <h3 class="action-title">角色库</h3>
+            <p class="action-description">
+                查看你已觉醒的角色，与他们对话，或让他们进行对战
+            </p>
+            <div class="action-features">
+                <div class="feature-item">
+                    <i class="fas fa-comments me-2"></i>角色对话
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-sword me-2"></i>角色对战
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-heart me-2"></i>收藏管理
+                </div>
+            </div>
+            <a href="{{ url_for('character.library') }}" class="btn btn-info btn-lg action-btn">
+                <i class="fas fa-book-open me-2"></i>查看角色库
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 世界选择 -->
+<div class="worlds-section">
+    <h2 class="section-title text-center mb-4">
+        <i class="fas fa-globe me-2"></i>选择冒险世界
+    </h2>
+    <div class="row g-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="world-card magic-card">
+                <div class="world-image">
+                    <img src="{{ url_for('static', filename='images/backgrounds/hogwarts.svg') }}" 
+                         alt="哈利波特魔法世界" class="img-fluid">
+                    <div class="world-overlay">
+                        <i class="fas fa-magic fa-4x text-warning"></i>
+                    </div>
+                </div>
+                <div class="world-content">
+                    <h3 class="world-title">哈利波特魔法世界</h3>
+                    <p class="world-description">
+                        进入霍格沃茨魔法学校，从九又四分之三站台开始你的魔法冒险。
+                        在这个神奇的世界中，你将面临各种选择和挑战，最终觉醒你的角色记忆。
+                    </p>
+                    <div class="world-features">
+                        <span class="feature-tag">
+                            <i class="fas fa-hat-wizard me-1"></i>魔法学院
+                        </span>
+                        <span class="feature-tag">
+                            <i class="fas fa-dragon me-1"></i>奇幻冒险
+                        </span>
+                        <span class="feature-tag">
+                            <i class="fas fa-users me-1"></i>友谊考验
+                        </span>
+                    </div>
+                    <a href="{{ url_for('adventure.world_select') }}" class="btn btn-success btn-lg world-btn">
+                        <i class="fas fa-rocket me-2"></i>开始冒险
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近活动 -->
+{% if recent_activities %}
+<div class="recent-section mt-5">
+    <h2 class="section-title text-center mb-4">
+        <i class="fas fa-clock me-2"></i>最近活动
+    </h2>
+    <div class="row g-3">
+        {% for activity in recent_activities %}
+        <div class="col-md-6">
+            <div class="activity-card magic-card-sm">
+                <div class="activity-icon">
+                    {% if activity.type == 'character_created' %}
+                        <i class="fas fa-user-plus text-success"></i>
+                    {% elif activity.type == 'character_awakened' %}
+                        <i class="fas fa-star text-warning"></i>
+                    {% elif activity.type == 'adventure_completed' %}
+                        <i class="fas fa-flag-checkered text-info"></i>
+                    {% endif %}
+                </div>
+                <div class="activity-content">
+                    <p class="activity-text">{{ activity.message }}</p>
+                    <small class="activity-time text-muted">{{ activity.time }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block styles %}
+<style>
+    /* 背景介绍弹窗样式 */
+    #introModal .modal-dialog {
+        max-width: 80%;
+        height: 75vh;
+    }
+    
+    #introModal .modal-content {
+        height: 100%;
+        background: linear-gradient(145deg, 
+            rgba(45, 27, 105, 0.9) 0%, 
+            rgba(106, 13, 173, 0.8) 50%,
+            rgba(75, 0, 130, 0.9) 100%);
+        border: 3px solid var(--magic-gold);
+    }
+    
+    #introModal .modal-header {
+        border-bottom: 2px solid rgba(255, 215, 0, 0.5);
+        padding: 25px;
+    }
+    
+    #introModal .modal-title {
+        font-family: 'Cinzel', serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--magic-gold);
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        background: linear-gradient(45deg, #FFF8DC, var(--magic-gold), #FFF8DC);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-size: 200% 200%;
+    }
+    
+    #introModal .modal-body {
+        padding: 30px;
+        overflow-y: auto;
+        max-height: calc(75vh - 200px);
+    }
+    
+    .intro-content {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        text-align: justify;
+    }
+    
+    .intro-text {
+        margin-bottom: 20px;
+        color: var(--magic-text-light);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    
+    #introModal .modal-footer {
+        border-top: 2px solid rgba(255, 215, 0, 0.5);
+        padding: 25px;
+        justify-content: center;
+    }
+    
+    #startButton {
+        font-size: 1.3rem;
+        font-weight: 700;
+        padding: 15px 40px;
+        background: linear-gradient(45deg, 
+            var(--magic-gold) 0%, 
+            #FFF8DC 50%,
+            var(--magic-gold) 100%);
+        border: none;
+        color: var(--magic-purple-deep);
+        border-radius: 30px;
+        transition: all 0.4s ease;
+        box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+    }
+    
+    #startButton:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(255, 215, 0, 0.8);
+        background: linear-gradient(45deg, 
+            #FFF8DC 0%, 
+            var(--magic-gold) 50%,
+            #FFF8DC 100%);
+    }
+    
+    #startButton:active {
+        transform: translateY(0) scale(1);
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        #introModal .modal-dialog {
+            max-width: 95%;
+            height: 85vh;
+        }
+        
+        #introModal .modal-title {
+            font-size: 1.8rem;
+        }
+        
+        .intro-content {
+            font-size: 1rem;
+        }
+        
+        #startButton {
+            font-size: 1.1rem;
+            padding: 12px 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // 页面加载动画
+    $('.action-card').addClass('fade-in');
+    
+    $('.action-card').each(function(index) {
+        const $card = $(this);
+        setTimeout(function() {
+            $card.removeClass('fade-in');
+        }, index * 200);
+    });
+    
+    // 统计数字动画
+    function animateNumber(element, target) {
+        $({count: 0}).animate({count: target}, {
+            duration: 1000,
+            step: function() {
+                element.text(Math.floor(this.count));
+            },
+            complete: function() {
+                element.text(target);
+            }
+        });
+    }
+    
+    // 启动数字动画
+    setTimeout(function() {
+        animateNumber($('#total-characters'), {{ stats.characters.total or 0 }});
+        animateNumber($('#awakened-characters'), {{ stats.characters.awakened or 0 }});
+        animateNumber($('#completed-adventures'), {{ stats.adventures.completed or 0 }});
+    }, 500);
+    
+    // 显示背景介绍弹窗
+    var introModal = new bootstrap.Modal(document.getElementById('introModal'));
+    introModal.show();
+    
+    // 开始按钮点击事件
+    $('#startButton').click(function() {
+        introModal.hide();
+    });
+});
+</script>
+{% endblock %}

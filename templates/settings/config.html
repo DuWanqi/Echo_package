@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}设置 - AI异世界冒险{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="magic-card">
+        <div class="text-center mb-4">
+            <h1 class="page-title">
+                <i class="fas fa-cog text-warning me-2"></i>
+                游戏设置
+            </h1>
+            <p class="page-subtitle">配置你的AI服务和游戏偏好</p>
+        </div>
+
+        <form id="settings-form" method="POST" action="{{ url_for('settings.update') }}">
+            <!-- API设置 -->
+            <div class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-robot me-2"></i>AI服务配置
+                </h3>
+                
+                <div class="form-group mb-4">
+                    <label for="api-key" class="form-label">
+                        <i class="fas fa-key me-1"></i>OpenRouter API密钥 *
+                    </label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="api-key" name="api_key" 
+                               placeholder="sk-or-..." 
+                               value="{{ user_config.api_key if user_config and user_config.api_key else '' }}">
+                        <input type="hidden" id="original-api-key" value="{{ user_config.api_key if user_config and user_config.api_key else '' }}">
+                        <button type="button" class="btn btn-outline-secondary" onclick="toggleApiKey()">
+                            <i class="fas fa-eye" id="toggle-icon"></i>
+                        </button>
+                    <div class="form-hint">
+                        获取API密钥：<a href="https://openrouter.ai/keys" target="_blank" class="text-info">OpenRouter官网</a>
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="preferred-model" class="form-label">
+                        <i class="fas fa-brain me-1"></i>偏好模型
+                    </label>
+                    <select class="form-control" id="preferred-model" name="preferred_model">
+                        <option value="anthropic/claude-3-haiku" 
+                                {% if user_config and user_config.preferred_model == 'anthropic/claude-3-haiku' %}selected{% endif %}>
+                            Claude 3 Haiku (推荐)
+                        </option>
+                        <option value="anthropic/claude-3-sonnet" 
+                                {% if user_config and user_config.preferred_model == 'anthropic/claude-3-sonnet' %}selected{% endif %}>
+                            Claude 3 Sonnet
+                        </option>
+                        <option value="openai/gpt-3.5-turbo" 
+                                {% if user_config and user_config.preferred_model == 'openai/gpt-3.5-turbo' %}selected{% endif %}>
+                            GPT-3.5 Turbo
+                        </option>
+                        <option value="openai/gpt-4" 
+                                {% if user_config and user_config.preferred_model == 'openai/gpt-4' %}selected{% endif %}>
+                            GPT-4
+                        </option>
+                    </select>
+                    <div class="form-hint">
+                        不同模型的价格和性能有所差异，Claude 3 Haiku性价比较高
+                    </div>
+                </div>
+
+                <div class="api-actions">
+                    <button type="button" class="btn btn-info" onclick="testApiConnection()">
+                        <i class="fas fa-plug me-2"></i>测试连接
+                    </button>
+                    <div id="test-result" class="mt-2"></div>
+                </div>
+            </div>
+
+            <!-- 游戏设置 -->
+            <div class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-gamepad me-2"></i>游戏设置
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="setting-item">
+                            <h5>界面主题</h5>
+                            <div class="theme-options">
+                                <div class="theme-option active" data-theme="magic">
+                                    <div class="theme-preview magic-theme"></div>
+                                    <span>魔法主题</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="setting-item">
+                            <h5>难度设置</h5>
+                            <div class="form-group">
+                                <select class="form-control" name="difficulty">
+                                    <option value="easy">简单</option>
+                                    <option value="normal" selected>普通</option>
+                                    <option value="hard">困难</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="settings-actions">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-save me-2"></i>保存设置
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-warning btn-lg w-100" onclick="resetSettings()">
+                            <i class="fas fa-undo me-2"></i>重置设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 帮助信息 -->
+        <div class="help-section mt-5">
+            <h3 class="section-title">
+                <i class="fas fa-question-circle me-2"></i>帮助信息
+            </h3>
+            
+            <div class="help-content">
+                <div class="help-item">
+                    <h5><i class="fas fa-key me-2"></i>如何获取API密钥？</h5>
+                    <p>1. 访问 <a href="https://openrouter.ai" target="_blank">OpenRouter官网</a></p>
+                    <p>2. 注册账号并登录</p>
+                    <p>3. 进入API Keys页面生成新的密钥</p>
+                    <p>4. 复制密钥并粘贴到上方输入框中</p>
+                </div>
+                
+                <div class="help-item">
+                    <h5><i class="fas fa-dollar-sign me-2"></i>费用说明</h5>
+                    <p>OpenRouter按使用量计费，不同模型价格不同。一般来说：</p>
+                    <ul>
+                        <li>Claude 3 Haiku：性价比最高，适合大多数用户</li>
+                        <li>GPT-3.5 Turbo：平衡的选择</li>
+                        <li>Claude 3 Sonnet / GPT-4：最高质量，价格较高</li>
+                    </ul>
+                </div>
+                
+                <div class="help-item">
+                    <h5><i class="fas fa-shield-alt me-2"></i>安全提示</h5>
+                    <p>• API密钥只在本地存储，不会上传到任何服务器</p>
+                    <p>• 请不要与他人分享你的API密钥</p>
+                    <p>• 如果密钥泄露，请立即在OpenRouter网站上删除并重新生成</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleApiKey() {
+    const input = document.getElementById('api-key');
+    const icon = document.getElementById('toggle-icon');
+    const originalApiKey = document.getElementById('original-api-key').value;
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+        
+        // 如果当前显示的是隐藏版本，则显示完整密钥
+        if (input.getAttribute('data-masked') === 'true' && originalApiKey) {
+            input.value = originalApiKey;
+            input.removeAttribute('data-masked');
+        }
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function testApiConnection() {
+    const apiKey = document.getElementById('api-key').value.trim();
+    const resultDiv = document.getElementById('test-result');
+    
+    if (!apiKey) {
+        showTestResult('请先输入API密钥', 'error');
+        return;
+    }
+    
+    // 显示测试中状态
+    showTestResult('<i class="fas fa-spinner fa-spin"></i> 测试连接中...', 'info');
+    
+    // 发送测试请求
+    fetch('{{ url_for("settings.test_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'api_key=' + encodeURIComponent(apiKey)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showTestResult(data.message, 'success');
+        } else {
+            showTestResult(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showTestResult('测试失败：' + error.message, 'error');
+    });
+}
+
+function showTestResult(message, type) {
+    const resultDiv = document.getElementById('test-result');
+    const alertClass = type === 'success' ? 'alert-success' : 
+                      type === 'error' ? 'alert-danger' : 'alert-info';
+    
+    resultDiv.innerHTML = `<div class="alert ${alertClass} alert-sm">${message}</div>`;
+    
+    // 5秒后自动清除
+    if (type !== 'info') {
+        setTimeout(() => {
+            resultDiv.innerHTML = '';
+        }, 5000);
+    }
+}
+
+function resetSettings() {
+    if (confirm('确定要重置所有设置为默认值吗？此操作不可撤销。')) {
+        fetch('{{ url_for("settings.reset") }}', {
+            method: 'POST'
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('重置失败，请重试');
+            }
+        })
+        .catch(error => {
+            alert('重置失败：' + error.message);
+        });
+    }
+}
+
+// 表单提交前验证
+document.getElementById('settings-form').addEventListener('submit', function(e) {
+    const apiKeyInput = document.getElementById('api-key');
+    const originalApiKey = document.getElementById('original-api-key').value;
+    let apiKey = apiKeyInput.value.trim();
+    
+    // 如果显示的是隐藏版本，使用原始密钥
+    if (apiKeyInput.getAttribute('data-masked') === 'true' && originalApiKey) {
+        apiKey = originalApiKey;
+        apiKeyInput.value = originalApiKey; // 确保提交的是完整密钥
+    }
+    
+    if (!apiKey) {
+        e.preventDefault();
+        alert('请输入API密钥');
+        return false;
+    }
+    
+    // 放宽验证条件，支持多种API密钥格式
+    if (!apiKey.startsWith('sk-')) {
+        e.preventDefault();
+        alert('API密钥格式不正确，应该以"sk-"开头');
+        return false;
+    }
+    
+    if (window.GameUtils) {
+        window.GameUtils.showLoading('正在保存设置...');
+    }
+});
+
+// 页面加载完成后的处理
+$(document).ready(function() {
+    // 初始化API密钥显示
+    const apiKeyInput = document.getElementById('api-key');
+    const originalApiKey = document.getElementById('original-api-key').value;
+    
+    if (originalApiKey) {
+        // 显示隐藏版本（前10位 + ...）
+        const maskedKey = originalApiKey.substring(0, 10) + '...';
+        apiKeyInput.value = maskedKey;
+        apiKeyInput.setAttribute('data-masked', 'true');
+        
+        // 如果没有API密钥，显示提示
+        showTestResult('已配置API密钥，点击眼睛图标查看或更改', 'info');
+    } else {
+        showTestResult('请配置API密钥以使用AI功能', 'info');
+    }
+    
+    // 输入框获得焦点时清空隐藏版本
+    apiKeyInput.addEventListener('focus', function() {
+        if (this.getAttribute('data-masked') === 'true') {
+            this.value = originalApiKey;
+            this.removeAttribute('data-masked');
+        }
+    });
+    
+    // 输入框失去焦点时重新隐藏（如果没有修改）
+    apiKeyInput.addEventListener('blur', function() {
+        if (this.value === originalApiKey && originalApiKey) {
+            const maskedKey = originalApiKey.substring(0, 10) + '...';
+            this.value = maskedKey;
+            this.setAttribute('data-masked', 'true');
+        }
+    });
+});
+</script>
+{% endblock %}

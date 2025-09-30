@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板功能测试</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .success { color: #198754; }
+        .error { color: #dc3545; }
+        .warning { color: #fd7e14; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>任务模板功能测试</h1>
+        
+        <div class="test-section">
+            <h3>功能测试结果</h3>
+            <div id="test-results"></div>
+            <button class="btn btn-primary" onclick="runTests()">运行功能测试</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>选择题任务界面测试</h3>
+            <p>测试选择题功能：</p>
+            <button class="btn btn-success" onclick="testChoice()">测试选择功能</button>
+            <button class="btn btn-warning" onclick="testAbandon()">测试退出功能</button>
+            <button class="btn btn-info" onclick="testNavigation()">测试导航功能</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>开放问答任务界面测试</h3>
+            <div class="mb-3">
+                <label for="test-textarea" class="form-label">测试文本输入：</label>
+                <textarea id="test-textarea" class="form-control" rows="3" placeholder="输入一些文本来测试字符计数..."></textarea>
+                <div class="form-text">字符数：<span id="test-char-count">0</span>/1000</div>
+            </div>
+            <button class="btn btn-success" onclick="testTextarea()">测试提交功能</button>
+            <button class="btn btn-warning" onclick="testOpenAbandon()">测试退出功能</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // 模拟通用工具函数
+        function showLoading(message = '正在处理...') {
+            console.log('📤 Loading:', message);
+            alert('Loading: ' + message);
+        }
+
+        function hideLoading() {
+            console.log('📥 Loading 隐藏');
+        }
+
+        function showError(message) {
+            console.log('❌ Error:', message);
+            alert('错误：' + message);
+        }
+
+        function showSuccess(message) {
+            console.log('✅ Success:', message);
+            alert('成功：' + message);
+        }
+
+        // 模拟选择题功能
+        let selectedChoice = null;
+        let selectedText = '';
+
+        function selectChoice(index, text) {
+            selectedChoice = index;
+            selectedText = text;
+            console.log('选择了选项:', index, text);
+        }
+
+        function submitChoice() {
+            if (!selectedChoice) {
+                alert('请先选择一个选项');
+                return;
+            }
+            
+            if (!confirm(`确认提交选择：${selectedText}？`)) {
+                return;
+            }
+            
+            confirmSubmit();
+        }
+
+        function confirmSubmit() {
+            showLoading('正在处理你的选择...');
+            
+            // 模拟异步操作
+            setTimeout(() => {
+                hideLoading();
+                showSuccess('选择提交成功！');
+            }, 2000);
+        }
+
+        // 模拟开放问答功能
+        function submitResponse() {
+            const response = $('#test-textarea').val().trim();
+            
+            if (response.length < 20) {
+                alert('回答至少需要20个字符');
+                return;
+            }
+            
+            if (!confirm('确认提交这个回答吗？')) {
+                return;
+            }
+            
+            confirmSubmit();
+        }
+
+        // 模拟退出功能
+        function abandonAdventure() {
+            const choice = confirm('🎆 退出冒险选择 🎆\n\n点击 "确定" = 保存进度并退出\n点击 "取消" = 继续冒险');
+            
+            if (choice) {
+                confirmAbandon(true);
+            }
+        }
+
+        function confirmAbandon(saveProgress) {
+            const confirmMessage = saveProgress 
+                ? '确定要保存进度并退出吗？'
+                : '⚠️ 确定要彻底退出并删除所有进度吗？';
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            showLoading(saveProgress ? '正在保存进度...' : '正在删除进度...');
+            
+            setTimeout(() => {
+                hideLoading();
+                showSuccess('退出操作成功！');
+            }, 2000);
+        }
+
+        // 模拟导航功能
+        function goBack() {
+            if (confirm('确定要返回吗？')) {
+                alert('返回功能正常');
+            }
+        }
+
+        function goHome() {
+            if (confirm('确定要返回主页吗？')) {
+                alert('主页跳转功能正常');
+            }
+        }
+
+        // 测试函数
+        function runTests() {
+            const results = document.getElementById('test-results');
+            results.innerHTML = '';
+            
+            const tests = [
+                { name: 'showLoading 函数', test: () => typeof showLoading === 'function' },
+                { name: 'hideLoading 函数', test: () => typeof hideLoading === 'function' },
+                { name: 'showError 函数', test: () => typeof showError === 'function' },
+                { name: 'showSuccess 函数', test: () => typeof showSuccess === 'function' },
+                { name: 'selectChoice 函数', test: () => typeof selectChoice === 'function' },
+                { name: 'submitChoice 函数', test: () => typeof submitChoice === 'function' },
+                { name: 'confirmSubmit 函数', test: () => typeof confirmSubmit === 'function' },
+                { name: 'abandonAdventure 函数', test: () => typeof abandonAdventure === 'function' },
+                { name: 'confirmAbandon 函数', test: () => typeof confirmAbandon === 'function' },
+                { name: 'goBack 函数', test: () => typeof goBack === 'function' },
+                { name: 'goHome 函数', test: () => typeof goHome === 'function' },
+                { name: 'jQuery 可用', test: () => typeof $ === 'function' },
+                { name: 'Bootstrap 可用', test: () => typeof bootstrap === 'object' }
+            ];
+            
+            tests.forEach(test => {
+                const passed = test.test();
+                const statusClass = passed ? 'success' : 'error';
+                const statusIcon = passed ? '✅' : '❌';
+                results.innerHTML += `<div class="${statusClass}">${statusIcon} ${test.name}: ${passed ? '通过' : '失败'}</div>`;
+            });
+        }
+
+        function testChoice() {
+            selectChoice(1, '测试选项A');
+            submitChoice();
+        }
+
+        function testAbandon() {
+            abandonAdventure();
+        }
+
+        function testNavigation() {
+            goBack();
+            setTimeout(() => goHome(), 1000);
+        }
+
+        function testTextarea() {
+            const textarea = document.getElementById('test-textarea');
+            if (textarea.value.length < 20) {
+                textarea.value = '这是一个测试回答，用来验证开放问答功能是否正常工作。';
+            }
+            submitResponse();
+        }
+
+        function testOpenAbandon() {
+            abandonAdventure();
+        }
+
+        // 字符计数功能
+        $(document).ready(function() {
+            const textarea = $('#test-textarea');
+            const charCount = $('#test-char-count');
+            
+            textarea.on('input', function() {
+                const length = $(this).val().length;
+                charCount.text(length);
+                
+                if (length > 1000) {
+                    charCount.addClass('text-danger');
+                } else if (length < 20) {
+                    charCount.addClass('text-warning');
+                } else {
+                    charCount.removeClass('text-danger text-warning').addClass('text-success');
+                }
+            });
+            
+            console.log('🚀 测试页面初始化完成');
+        });
+    </script>
+</body>
+</html>

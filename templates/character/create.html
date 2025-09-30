@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}创建角色 - AI异世界冒险{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/character.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="create-character-container">
+    <div class="magic-card">
+        <div class="text-center mb-4">
+            <h1 class="create-title">
+                <i class="fas fa-user-plus text-warning me-2"></i>
+                创建你的专属角色
+            </h1>
+            <p class="create-subtitle">上传角色图片，设定背景故事，准备开始你的魔法冒险</p>
+        </div>
+
+        <form id="create-character-form" method="POST" enctype="multipart/form-data" class="character-form">
+            <!-- 步骤指示器 -->
+            <div class="steps-indicator mb-4">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">上传图片</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">角色设定</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">立绘选择</div>
+                </div>
+            </div>
+
+            <!-- 步骤1: 上传角色图片 -->
+            <div class="step-content" id="step-1">
+                <h3 class="step-title">
+                    <i class="fas fa-image me-2"></i>上传角色图片
+                </h3>
+                <div class="upload-section">
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="character-image" name="character_image" accept="image/*" style="display: none;">
+                        <div class="upload-placeholder">
+                            <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                            <p class="upload-text">点击或拖拽上传角色图片</p>
+                            <p class="upload-hint">支持 PNG、JPG、JPEG、GIF 格式，最大 16MB</p>
+                        </div>
+                        <div class="upload-preview" id="upload-preview" style="display: none;">
+                            <img id="preview-image" src="" alt="预览图片">
+                            <div class="preview-overlay">
+                                <button type="button" class="btn btn-warning btn-sm" onclick="changeImage()">
+                                    <i class="fas fa-edit me-1"></i>更换图片
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-warning btn-lg next-step" data-next="2" disabled 
+                            onclick="console.log('Inline onclick triggered!'); window.forceGoToStep(2); return false;"
+                            style="position: relative; z-index: 999;">
+                        下一步 <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤2: 角色设定 -->
+            <div class="step-content" id="step-2" style="display: none;">
+                <h3 class="step-title">
+                    <i class="fas fa-scroll me-2"></i>角色设定
+                </h3>
+                
+                <div class="form-group mb-4">
+                    <label for="character-name" class="form-label">
+                        <i class="fas fa-user me-1"></i>角色名称 *
+                    </label>
+                    <input type="text" class="form-control" id="character-name" name="character_name" 
+                           placeholder="为你的角色起一个好听的名字" maxlength="50" required>
+                    <div class="form-hint">1-50个字符</div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="background-story" class="form-label">
+                        <i class="fas fa-book me-1"></i>角色背景故事 *
+                    </label>
+                    <textarea class="form-control" id="background-story" name="background_story" 
+                              placeholder="描述你的角色的出身、经历、身份等背景信息..." 
+                              rows="5" maxlength="2000" required></textarea>
+                    <div class="form-hint">
+                        <span id="background-count">0</span>/2000 字符 (至少10个字符)
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="personality-settings" class="form-label">
+                        <i class="fas fa-heart me-1"></i>性格特征 *
+                    </label>
+                    <textarea class="form-control" id="personality-settings" name="personality_settings" 
+                              placeholder="描述你的角色的性格特点、价值观、行为习惯等..." 
+                              rows="4" maxlength="1000" required></textarea>
+                    <div class="form-hint">
+                        <span id="personality-count">0</span>/1000 字符 (至少10个字符)
+                    </div>
+                </div>
+
+                <div class="step-buttons text-center">
+                    <button type="button" class="btn btn-secondary btn-lg me-3 prev-step" data-prev="1"
+                            onclick="console.log('Prev button onclick!'); window.forceGoToStep(1); return false;"
+                            style="position: relative; z-index: 999;">
+                        <i class="fas fa-arrow-left me-2"></i>上一步
+                    </button>
+                    <button type="button" class="btn btn-warning btn-lg next-step" data-next="3" disabled
+                            onclick="console.log('Next to step 3 onclick!'); window.forceGoToStep(3); return false;"
+                            style="position: relative; z-index: 999;">
+                        下一步 <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤3: 立绘选择 -->
+            <div class="step-content" id="step-3" style="display: none;">
+                <h3 class="step-title">
+                    <i class="fas fa-paint-brush me-2"></i>角色立绘
+                </h3>
+                
+                <div class="portrait-options">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="portrait-option" data-option="ai-generate">
+                                <div class="option-icon">
+                                    <i class="fas fa-robot fa-3x"></i>
+                                </div>
+                                <h4>AI生成立绘</h4>
+                                <p>根据你的角色图片和设定，AI将为你生成一张精美的动漫风格立绘</p>
+                                <div class="option-features">
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>自动生成
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>动漫风格
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>高质量
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-info btn-lg option-btn">
+                                    选择AI生成
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="portrait-option" data-option="manual-upload">
+                                <div class="option-icon">
+                                    <i class="fas fa-upload fa-3x"></i>
+                                </div>
+                                <h4>手动上传立绘</h4>
+                                <p>如果你已经有准备好的角色立绘图片，可以直接上传使用</p>
+                                <div class="option-features">
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>使用现有图片
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>完全可控
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-check text-success me-2"></i>立即完成
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-success btn-lg option-btn">
+                                    选择手动上传
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 手动上传立绘区域 -->
+                <div class="portrait-upload-section" id="portrait-upload-section" style="display: none;">
+                    <h4 class="mb-3">上传角色立绘</h4>
+                    <div class="upload-area" id="portrait-upload-area">
+                        <input type="file" id="portrait-image" name="portrait_image" accept="image/*" style="display: none;">
+                        <div class="upload-placeholder">
+                            <i class="fas fa-image fa-2x mb-2"></i>
+                            <p class="upload-text">点击或拖拽上传立绘图片</p>
+                            <p class="upload-hint">推荐尺寸 512x768，支持 PNG、JPG 格式</p>
+                        </div>
+                        <div class="upload-preview" id="portrait-preview" style="display: none;">
+                            <img id="portrait-preview-image" src="" alt="立绘预览">
+                            <div class="preview-overlay">
+                                <button type="button" class="btn btn-warning btn-sm" onclick="changePortrait()">
+                                    <i class="fas fa-edit me-1"></i>更换立绘
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="generate-portrait" name="generate_portrait" value="false">
+
+                <div class="step-buttons text-center mt-4">
+                    <button type="button" class="btn btn-secondary btn-lg me-3 prev-step" data-prev="2"
+                            onclick="console.log('Back to step 2 onclick!'); window.forceGoToStep(2); return false;"
+                            style="position: relative; z-index: 999;">
+                        <i class="fas fa-arrow-left me-2"></i>上一步
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg" id="create-submit" disabled>
+                        <i class="fas fa-magic me-2"></i>创建角色
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/character.js') }}"></script>
+{% endblock %}
